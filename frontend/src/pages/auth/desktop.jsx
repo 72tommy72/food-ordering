@@ -1,6 +1,7 @@
 /* A02-A06 Auth - Desktop (شاشة مقسومة نصين) */
 import { useEffect, useRef, useState } from "react";
 import * as api from "../../api/index.js";
+import DemoAccounts from "./demoAccounts.jsx";
 import { useApp } from "../../state/app.jsx";
 import { useLoad } from "../../state/useLoad.js";
 import { Banner, Icon, Img, Link, cx } from "../../components/ui.jsx";
@@ -157,6 +158,7 @@ export function SignInDesktop({ form, login, next }) {
         <Submit busy={form.busy}>{t("دخول", "Sign in")}</Submit>
       </form>
       <Social onSession={next} />
+      <div className="mt-6"><DemoAccounts login={async (values) => next(await login(values))} /></div>
       <p className="mt-8 text-center text-on-surface-variant">{t("أول مرة هنا؟", "New here?")} <Link to="/sign-up" className="font-label-md text-label-md text-primary hover:underline underline-offset-4">{t("إنشاء حساب", "Create an account")}</Link></p>
     </Split>
   );

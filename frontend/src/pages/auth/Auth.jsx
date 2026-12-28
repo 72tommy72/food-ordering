@@ -7,6 +7,7 @@ import { Banner, Button, Field, Icon, Link, Segment, buttonClass, cx } from "../
 import { LangToggle, Logo, TopBar } from "../../components/Shell.jsx";
 import { useDesktop } from "../../state/useDesktop.js";
 import { ActivatedDesktop, ForgotDesktop, SignInDesktop, SignUpDesktop } from "./desktop.jsx";
+import DemoAccounts from "./demoAccounts.jsx";
 
 function useForm(initial) {
   const [values, setValues] = useState(initial);
@@ -69,6 +70,7 @@ export function SignIn() {
         <FormError error={form.error} />
         <Button type="submit" busy={form.busy} iconEnd="arrow_forward">{t("دخول", "Sign in")}</Button>
       </form>
+      <DemoAccounts login={async (values) => { const user = await login(values); go(user); }} />
       <p className="text-center text-on-surface-variant">
         {t("أول مرة هنا؟", "New here?")} <Link to="/sign-up" className="font-label-md text-label-md text-primary underline underline-offset-4">{t("إنشاء حساب", "Create an account")}</Link>
       </p>
