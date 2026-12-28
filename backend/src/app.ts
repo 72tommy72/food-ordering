@@ -42,6 +42,8 @@ import { globalLimiter } from "./common/middlewares/rate-limiters";
 
 const app = express();
 
+let connecting: Promise<typeof mongoose> | null = null;
+
 // Behind a reverse proxy the client IP arrives in X-Forwarded-For; the rate
 // limiter needs it. Only trusted in production, where such a proxy exists.
 app.set("trust proxy", isProduction ? 1 : false);
@@ -72,6 +74,24 @@ app.use(cors(corsOptions));
 // body-parser marks the request as parsed, so express.json() below skips it.
 // ---------------------------------------------------------------------------
 app.use("/order/webhook", express.raw({ type: () => true, limit: "1mb" }));
+
+// On a serverless host the process is created per request and nothing runs the
+// listener in server.ts, so the connection is opened here on first use instead.
+app.use(async (_req, _res, next) => {
+    if (mongoose.connection.readyState !== 1) {
+        if (!connecting) {
+            connecting = mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 10_000 });
+        }
+        try {
+            await connecting;
+        } catch {
+            /* the route below reports the failure */
+        } finally {
+            connecting = null;
+        }
+    }
+    next();
+});
 
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));

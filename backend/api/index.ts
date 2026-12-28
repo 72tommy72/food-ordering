@@ -37,7 +37,9 @@ export default async function handler(req: any, res: any): Promise<void> {
             if (!key.includes("path")) rest.append(key, value);
         });
         const suffix = rest.toString();
-        req.url = "/" + forwarded[0].replace(/^\/+/, "") + (suffix ? "?" + suffix : "");
+        // A path may arrive as "api/health" when the host keeps the prefix.
+        const target = forwarded[0].replace(/^\/+/, "").replace(/^api\//, "");
+        req.url = "/" + target + (suffix ? "?" + suffix : "");
     } else if (url.startsWith("/api")) {
         req.url = url.slice(4) || "/";
     }
