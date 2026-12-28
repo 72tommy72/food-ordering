@@ -1,0 +1,19 @@
+# Local development database only.
+# The image is the one the app's own Dockerfile uses in production.
+services:
+  db:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      # 27018 on the host: 27017 may already be taken by another project.
+      - "27018:27017"
+    volumes:
+      - food_db_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  food_db_data:

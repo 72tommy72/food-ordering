@@ -1,0 +1,14 @@
+{
+  "name": "food-ordering",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Food ordering platform: Express + MongoDB API, React + Vite web app",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "reset": "node scripts/reset.mjs"
+  }
+}

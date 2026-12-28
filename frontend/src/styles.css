@@ -1,0 +1,205 @@
+/* الألوان والمقاسات والخطوط من نظام تصميم Paprika Culinary Suite */
+@import "tailwindcss";
+
+@theme {
+  --color-on-tertiary: #ffffff;
+  --color-primary-fixed-dim: #ffb5a0;
+  --color-on-secondary: #ffffff;
+  --color-tertiary-fixed-dim: #77d9ab;
+  --color-on-tertiary-container: #f5fff7;
+  --color-on-secondary-fixed-variant: #881f00;
+  --color-surface-container: #f2edeb;
+  --color-surface-variant: #e6e2df;
+  --color-on-error-container: #93000a;
+  --color-on-background: #1c1b1a;
+  --color-secondary: #aa3616;
+  --color-surface-bright: #fdf8f6;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-primary: #ffffff;
+  --color-on-error: #ffffff;
+  --color-tertiary-fixed: #93f6c6;
+  --color-outline-variant: #e1bfb6;
+  --color-surface-container-low: #f7f3f0;
+  --color-on-surface: #1c1b1a;
+  --color-background: #fdf8f6;
+  --color-primary-fixed: #ffdbd1;
+  --color-error: #ba1a1a;
+  --color-on-secondary-fixed: #3c0800;
+  --color-inverse-on-surface: #f4f0ee;
+  --color-on-secondary-container: #691600;
+  --color-error-container: #ffdad6;
+  --color-secondary-container: #ff734e;
+  --color-surface-tint: #ae3108;
+  --color-outline: #8d7169;
+  --color-surface-container-high: #ece7e5;
+  --color-secondary-fixed: #ffdbd1;
+  --color-secondary-fixed-dim: #ffb5a1;
+  --color-tertiary: #006948;
+  --color-on-tertiary-fixed-variant: #005237;
+  --color-on-tertiary-fixed: #002114;
+  --color-inverse-primary: #ffb5a0;
+  --color-on-primary-fixed: #3b0900;
+  --color-on-primary-fixed-variant: #872100;
+  --color-primary: #ab2f05;
+  --color-brand: #e4572e;
+  --color-on-surface-variant: #59413b;
+  --color-primary-container: #cd471f;
+  --color-on-primary-container: #fffbff;
+  --color-inverse-surface: #31302f;
+  /* كارت الهيرو: بني غامق دافي ماخود من درجات الثيم الغامقة (on-surface / on-surface-variant)،
+     والنص كريمي زي background، والزرار البرتقالي هو brand */
+  --color-hero-surface: #2f2019;
+  --color-hero-ink: #fdf8f6;
+  /* نص الزرار البرتقالي: غامق أكتر من الكارت علشان التباين يعدي 4.5:1 على brand */
+  --color-hero-deep: #170e0a;
+  --color-surface-dim: #ddd9d7;
+  --color-surface: #fdf8f6;
+  --color-surface-container-highest: #e6e2df;
+  --color-tertiary-container: #14855d;
+  --spacing-space-md: 1rem;
+  --spacing-space-2xs: 0.25rem;
+  --spacing-gutter-desktop: 1.5rem;
+  --spacing-space-xl: 2rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-margin-tablet: 1.5rem;
+  --spacing-space-sm: 0.75rem;
+  --spacing-space-2xl: 3rem;
+  --spacing-space-xs: 0.5rem;
+  --spacing-gutter: 1rem;
+  --spacing-margin-desktop: 2.5rem;
+  --spacing-margin: 1rem;
+  --font-display-lg-mobile: "Epilogue", "Readex Pro", system-ui, sans-serif;
+  --font-label-lg: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-headline-md: "Epilogue", "Readex Pro", system-ui, sans-serif;
+  --font-body-sm: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-tabular-num-md: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-body-xl: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-label-sm: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-label-md: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-body-lg: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-tabular-num-lg: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-headline-lg: "Epilogue", "Readex Pro", system-ui, sans-serif;
+  --font-body-md: "Hanken Grotesk", "Readex Pro", system-ui, sans-serif;
+  --font-headline-xl: "Epilogue", "Readex Pro", system-ui, sans-serif;
+  --font-display-lg: "Epilogue", "Readex Pro", system-ui, sans-serif;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-display-lg-mobile--letter-spacing: -0.02em;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-lg--letter-spacing: 0.01em;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-tabular-num-md: 15px;
+  --text-tabular-num-md--line-height: 20px;
+  --text-tabular-num-md--font-weight: 600;
+  --text-tabular-num-md--letter-spacing: 0em;
+  --text-body-xl: 18px;
+  --text-body-xl--line-height: 28px;
+  --text-body-xl--font-weight: 400;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.04em;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 600;
+  --text-label-md--letter-spacing: 0.02em;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-tabular-num-lg: 20px;
+  --text-tabular-num-lg--line-height: 26px;
+  --text-tabular-num-lg--font-weight: 700;
+  --text-tabular-num-lg--letter-spacing: 0em;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-headline-xl: 30px;
+  --text-headline-xl--line-height: 38px;
+  --text-headline-xl--font-weight: 600;
+  --text-headline-xl--letter-spacing: -0.015em;
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.02em;
+}
+
+@layer base {
+  body { background: var(--color-surface); color: var(--color-on-surface); font-family: var(--font-body-md); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), [role="button"], select, summary, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  input, select, textarea { font: inherit; min-width: 0; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); width: 18px; height: 18px; flex: none; }
+  /* العربي ما يتباعدش حروفه */
+  :lang(ar) * { letter-spacing: normal !important; }
+}
+
+/* الأيقونات: عرض ثابت علشان اسم الأيقونة ما يبوظش الشاشة لو الخط لسه بيحمل */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; line-height: 1;
+  display: inline-block; width: 1em; height: 1em; overflow: hidden; white-space: nowrap; direction: ltr;
+  letter-spacing: normal !important; text-transform: none; flex-shrink: 0; user-select: none;
+  -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
+}
+.icon-fill { font-variation-settings: "FILL" 1; }
+
+/* القوايم المنسدلة: تفتح بحركة قصيرة زي باقي الشاشة */
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.animate-in { animation: drop-in 140ms cubic-bezier(0.2, 0, 0, 1); }
+
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility card { background: var(--color-surface-container-lowest); border-radius: 0.75rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.06); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* حاوية الصفحة: العرض كامل على الديسكتوب مع هوامش جانبية موحّدة على كل الشاشات.
+   الموبايل هوامشه 16px زي ما هو، التابلت 24px، والديسكتوب 40px. */
+@utility page-container {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 768px) { padding-inline: 1.5rem; }
+  @media (width >= 1024px) { padding-inline: 2.5rem; }
+}
+
+/* صورة الهيرو: بتذوب في خلفية الكارت بماسك شفافية تدريجي عند الحد اللي بيلمس الكارت بس.
+   باقي الصورة كامل التباين - مفيش طبقة لون ولا opacity فوقها. الاتجاه بيتعكس في RTL. */
+@utility hero-dissolve {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.06) 7%, rgb(0 0 0 / 0.2) 14%, rgb(0 0 0 / 0.45) 20%, rgb(0 0 0 / 0.72) 26%, rgb(0 0 0 / 0.92) 31%, #000 36%);
+  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.06) 7%, rgb(0 0 0 / 0.2) 14%, rgb(0 0 0 / 0.45) 20%, rgb(0 0 0 / 0.72) 26%, rgb(0 0 0 / 0.92) 31%, #000 36%);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+@utility hero-dissolve-flip {
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.06) 7%, rgb(0 0 0 / 0.2) 14%, rgb(0 0 0 / 0.45) 20%, rgb(0 0 0 / 0.72) 26%, rgb(0 0 0 / 0.92) 31%, #000 36%);
+  -webkit-mask-image: linear-gradient(to left, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.06) 7%, rgb(0 0 0 / 0.2) 14%, rgb(0 0 0 / 0.45) 20%, rgb(0 0 0 / 0.72) 26%, rgb(0 0 0 / 0.92) 31%, #000 36%);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+
+@media print {
+  header, footer, nav, .no-print, [data-bottom-nav] { display: none !important; }
+  body { background: #fff !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+}
+
+/* صورة فشل تحميلها: تتشال بدل ما تظهر مكسورة (شوف main.jsx) */
+.img-broken { visibility: hidden; }

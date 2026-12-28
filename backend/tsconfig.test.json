@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "jest"],
+    // The base config sets rootDir to ./src for the build; the test program also
+    // spans ./tests, so it is widened here. noEmit because this config only ever
+    // type-checks - `npm run build` still uses tsconfig.json.
+    "rootDir": ".",
+    "noEmit": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["src/**/*", "tests/**/*"]
+}
