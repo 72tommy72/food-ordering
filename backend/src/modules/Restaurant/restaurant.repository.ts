@@ -126,7 +126,11 @@ export const restaurantRepository = {
 
     async findPage(query: ListRestaurantsQuery, onlyIds?: string[]): Promise<Page<RestaurantRecord>> {
         const filter: FilterQuery<IRestaurant> = { ...ownershipFilter(query.ownerId) };
-        if (query.cuisine) filter.cuisines = query.cuisine;
+        // One value filters by membership; several have to all be on the
+        // restaurant, so a food type and a kitchen can be picked together.
+        const wanted: Cuisine[] = query.cuisines?.length ? query.cuisines : query.cuisine ? [query.cuisine] : [];
+        if (wanted.length === 1) filter.cuisines = wanted[0];
+        else if (wanted.length > 1) filter.cuisines = { $all: wanted };
         if (query.isActive !== undefined) filter.isActive = query.isActive;
         if (query.q) {
             const pattern = containsPattern(query.q);

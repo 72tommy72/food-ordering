@@ -90,6 +90,13 @@ export const listRestaurantsSchema = Joi.object<ListRestaurantsQuery>({
     page: Joi.number().integer().min(1).default(DEFAULT_PAGE),
     limit: Joi.number().integer().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
     cuisine: Joi.string().lowercase().valid(...CUISINES),
+    cuisines: Joi.string().custom((value: string, helpers) => {
+        const list = [...new Set(value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))];
+        const bad = list.find((c) => !(CUISINES as readonly string[]).includes(c));
+        if (bad) return helpers.message({ custom: `"${bad}" is not a cuisine` });
+        if (list.length > 2) return helpers.message({ custom: "At most 2 cuisines: one food type and one kitchen" });
+        return list;
+    }),
     zoneId: objectId(),
     sort: Joi.string().valid(...RESTAURANT_SORTS).default("newest"),
 });

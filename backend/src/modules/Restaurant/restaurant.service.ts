@@ -9,9 +9,11 @@ import {
     BranchDetailResponse,
     BranchResponse,
     BranchUpdateAttributes,
-    CUISINES, CUISINE_ARABIC,
+    CUISINES, CUISINE_ARABIC, CUISINE_GROUP, CUISINE_GROUPS,
     CreateBranchInput,
     CreateRestaurantInput,
+    Cuisine,
+    CuisineGroupKey,
     ImageRef,
     ListRestaurantsQuery,
     OpeningHoursEntry,
@@ -227,10 +229,23 @@ async function presentBranches(branches: BranchRecord[], restaurantActive: boole
 /* Public catalogue                                                            */
 /* -------------------------------------------------------------------------- */
 
-export function listCuisines(): { cuisines: string[]; labels: Array<{ value: string; en: string; ar: string }> } {
+export function listCuisines(): {
+    cuisines: string[];
+    labels: Array<{ value: string; en: string; ar: string; group: CuisineGroupKey }>;
+    groups: Array<{ key: CuisineGroupKey; en: string; ar: string; values: Cuisine[] }>;
+} {
     return {
         cuisines: [...CUISINES],
-        labels: CUISINES.map((value) => ({ value, en: value.charAt(0).toUpperCase() + value.slice(1), ar: CUISINE_ARABIC[value].label })),
+        labels: CUISINES.map((value) => ({
+            value,
+            en: value.charAt(0).toUpperCase() + value.slice(1),
+            ar: CUISINE_ARABIC[value].label,
+            group: CUISINE_GROUP[value],
+        })),
+        groups: CUISINE_GROUPS.map((group) => ({
+            ...group,
+            values: CUISINES.filter((value) => CUISINE_GROUP[value] === group.key),
+        })),
     };
 }
 

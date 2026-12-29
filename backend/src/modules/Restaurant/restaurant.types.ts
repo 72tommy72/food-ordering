@@ -31,6 +31,41 @@ export const CUISINES = [
 export type Cuisine = (typeof CUISINES)[number];
 
 /**
+ * The two things a customer actually browses by, kept apart so one row of
+ * filters never mixes them: what the food is (`dish`) and where the kitchen
+ * comes from (`cuisine`).
+ */
+export const CUISINE_GROUPS = [
+    { key: "dish", en: "Food type", ar: "نوع الأكل" },
+    { key: "cuisine", en: "Cuisine", ar: "المطبخ" },
+] as const;
+export type CuisineGroupKey = (typeof CUISINE_GROUPS)[number]["key"];
+
+/** Which of the two dimensions each value belongs to. */
+export const CUISINE_GROUP: Record<Cuisine, CuisineGroupKey> = {
+    pizza: "dish",
+    burgers: "dish",
+    chicken: "dish",
+    grill: "dish",
+    seafood: "dish",
+    sushi: "dish",
+    sandwiches: "dish",
+    breakfast: "dish",
+    healthy: "dish",
+    desserts: "dish",
+    bakery: "dish",
+    coffee: "dish",
+    juices: "dish",
+    asian: "cuisine",
+    italian: "cuisine",
+    egyptian: "cuisine",
+    lebanese: "cuisine",
+    syrian: "cuisine",
+    indian: "cuisine",
+    mexican: "cuisine",
+};
+
+/**
  * How each cuisine is shown in Arabic, and the other words an Arabic search
  * may use for it ("دجاج" as well as "فراخ"). Search matches a cuisine when one
  * of these appears in what was typed.
@@ -145,6 +180,11 @@ export type RestaurantSort = (typeof RESTAURANT_SORTS)[number];
 
 export interface ListRestaurantsQuery extends PaginationParams {
     cuisine?: Cuisine;
+    /**
+     * Several cuisines at once; a restaurant has to carry all of them. That is
+     * what lets a food type and a kitchen combine ("pizza" + "italian").
+     */
+    cuisines?: Cuisine[];
     /** Only restaurants with a branch delivering into this zone. */
     zoneId?: string;
     sort?: RestaurantSort;
