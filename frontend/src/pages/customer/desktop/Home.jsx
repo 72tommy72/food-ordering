@@ -5,7 +5,7 @@ import { useApp } from "../../../state/app.jsx";
 import { useLoad } from "../../../state/useLoad.js";
 import { Button, Chip, Empty, Heart, Icon, Img, Link, State, Thumb, cx, useOtherName } from "../../../components/ui.jsx";
 import { HeroCard } from "../../../components/hero.jsx";
-import { BANNER_LINK, Pager, useOrderAgain } from "../Browse.jsx";
+import { BANNER_LINK, CuisineSelects, Pager, useOrderAgain } from "../Browse.jsx";
 import { StarIcon } from "../../../components/icons.jsx";
 
 function Hero({ zoneId }) {
@@ -86,23 +86,15 @@ function Card({ r, zone, cuisineName, favorites }) {
   );
 }
 
-export default function HomeDesktop({ zoneId, zone, cuisine, sort, cuisines, list, favorites, filtered, clear, setPage, pickCuisine, pickSort }) {
+export default function HomeDesktop({ zoneId, zone, dish, cuisine, sort, cuisines, list, favorites, filtered, clear, setPage, pickFilter, pickSort }) {
   const { t, L, lang } = useApp();
-  const chip = "!h-9 !px-space-md !font-label-md !text-label-md";
-  const off = "!bg-surface-container-lowest hover:!bg-surface-container-high !text-on-surface shadow-sm";
   return (
     <div className="page-container py-space-xl flex flex-col gap-space-2xl">
       <div className="empty:hidden"><Hero zoneId={zoneId} /></div>
-      {cuisines.list.length > 0 && (
-        <section className="flex flex-col gap-space-sm">
-          <div className="flex items-center justify-between gap-space-md">
-            <h3 className="font-label-lg text-label-lg uppercase tracking-wider text-on-surface-variant">{t("الأصناف", "Explore by Culinary Category")}</h3>
-            {zone && <span className="font-body-sm text-body-sm text-on-surface-variant">{L(zone)}</span>}
-          </div>
-          <div className="flex flex-wrap gap-space-xs">
-            <Chip className={cx(chip, cuisine && off)} on={!cuisine} onClick={() => pickCuisine("")}>{t("الكل", "All")}</Chip>
-            {cuisines.list.map((c) => <Chip key={c.value} className={cx(chip, cuisine !== c.value && off)} on={cuisine === c.value} onClick={() => pickCuisine(c.value)}>{c[lang]}</Chip>)}
-          </div>
+      {cuisines.groups.length > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-space-md">
+          <h3 className="font-label-lg text-label-lg uppercase tracking-wider text-on-surface-variant">{t("استكشف", "Explore")}</h3>
+          <CuisineSelects groups={cuisines.groups} labels={cuisines.list} dish={dish} cuisine={cuisine} onPick={pickFilter} variant="desktop" />
         </section>
       )}
       <div className="empty:hidden"><OrderAgain /></div>
