@@ -14,13 +14,56 @@ import RestaurantDesktop, { GuestReviews, Highlights } from "./desktop/Restauran
 import SearchDesktop from "./desktop/Search.jsx";
 import { StarIcon } from "../../components/icons.jsx";
 
-const CUISINE_EMOJI = { pizza: "🍕", burgers: "🍔", chicken: "🍗", grill: "🥩", seafood: "🦐", sushi: "🍣", asian: "🥡", italian: "🍝", egyptian: "🧆", lebanese: "🥙", syrian: "🌯", indian: "🍛", mexican: "🌮", sandwiches: "🥪", breakfast: "🍳", healthy: "🥗", desserts: "🍰", bakery: "🥐", coffee: "☕", juices: "🧃" };
 
 export function useCuisines() {
   const { lang } = useApp();
   const load = useLoad(() => api.catalog.cuisines());
   const name = (value) => load.data?.labels.find((c) => c.value === value)?.[lang] ?? value;
-  return { list: load.data?.labels ?? [], name };
+  // The API splits the vocabulary into "what the food is" and "which kitchen
+  // it comes from". An older API that sends no groups still works: everything
+  // lands in one row instead of nothing rendering.
+  const groups = load.data?.groups?.length
+    ? load.data.groups
+    : [{ key: "all", en: "Explore by culinary category", ar: "الأصناف", values: (load.data?.labels ?? []).map((c) => c.value) }];
+  return { list: load.data?.labels ?? [], groups, name };
+}
+
+/**
+ * The two dimensions as two dropdowns, so a customer picks from a list instead
+ * of scanning a row: "Food type" holds what the dish is, "Cuisine" holds where
+ * the kitchen is from. Both keep an "All" option, and a food type and a kitchen
+ * can be picked together (Italian + Pizza).
+ */
+export function CuisineSelects({ groups, labels, dish, cuisine, onPick, variant = "mobile" }) {
+  const { t, lang } = useApp();
+  const label = (value) => labels.find((c) => c.value === value)?.[lang] ?? value;
+  const desktop = variant === "desktop";
+  return (
+    <div className={desktop ? "flex flex-wrap items-end gap-space-md" : "grid grid-cols-1 gap-space-xs px-gutter sm:grid-cols-2 sm:gap-space-sm"}>
+      {groups.map((g) => {
+        const kind = g.key === "cuisine" ? "cuisine" : "dish";
+        const value = kind === "cuisine" ? cuisine : dish;
+        const heading = t(g.ar, g.en);
+        const options = [{ value: "", label: t("الكل", "All") }, ...g.values.map((v) => ({ value: v, label: label(v) }))];
+        return (
+          <div key={g.key} className={desktop ? "w-60 shrink-0" : "w-full"}>
+            <Dropdown value={value} options={options} onChange={(next) => onPick(kind, next)} label={heading}
+              className="w-full [&>button]:w-full" panelClassName="w-full max-h-[min(60vh,22rem)] overflow-y-auto"
+              trigger={({ open, selected }) => (
+                <span className={cx("flex items-center justify-between gap-space-sm min-h-11 w-full px-space-sm rounded-xl transition-colors",
+                  open ? "bg-surface-container-high ring-2 ring-primary" : "bg-surface-container/60 hover:bg-surface-container")}>
+                  <span className="flex flex-col min-w-0 text-start">
+                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider leading-none">{heading}</span>
+                    <span className="font-label-lg text-label-lg truncate">{selected?.label ?? t("الكل", "All")}</span>
+                  </span>
+                  <Icon name="keyboard_arrow_down" className={cx("text-on-surface-variant text-[20px] shrink-0 transition-transform", open && "rotate-180")} />
+                </span>
+              )} />
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 const initials = (name) => {
@@ -168,18 +211,33 @@ export function Home() {
   const { t, lang, user } = useApp();
   const desktop = useDesktop();
   const [zoneId, setZone] = useZone();
+  const [dish, setDish] = useState("");
   const [cuisine, setCuisine] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const cuisines = useCuisines();
   const zones = useLoad(() => api.catalog.zones());
-  const list = useLoad(() => api.catalog.restaurants({ zoneId, cuisine, sort, page, limit: 12 }), [zoneId, cuisine, sort, page]);
+  // Food type and kitchen combine, so a shopper can ask for Italian pizza.
+  const picked = [dish, cuisine].filter(Boolean);
+  const list = useLoad(() => api.catalog.restaurants({
+    zoneId,
+    cuisine: picked.length === 1 ? picked[0] : undefined,
+    cuisines: picked.length > 1 ? picked.join(",") : undefined,
+    sort, page, limit: 12,
+  }), [zoneId, dish, cuisine, sort, page]);
   // منطقة محفوظة اتمسحت من السيرفر
   useEffect(() => {
     if (zoneId && zones.data && !zones.data.zones.some((z) => z._id === zoneId)) setZone("");
   }, [zones.data, zoneId]);
   const pick = (setter) => (value) => { setter(value); setPage(1); };
-  const filtered = Boolean(zoneId || cuisine);
+  /** One handler for both dropdowns: "all" clears everything, a pick replaces that dimension. */
+  const pickFilter = (kind, value) => {
+    if (kind === "all") { setDish(""); setCuisine(""); }
+    else if (kind === "cuisine") setCuisine(value);
+    else setDish(value);
+    setPage(1);
+  };
+  const filtered = Boolean(zoneId || dish || cuisine);
   const favorites = useFavorites();
   const allZones = zones.data?.zones ?? [];
   const zone = allZones.find((z) => z._id === zoneId) ?? (allZones.length === 1 ? allZones[0] : undefined);
@@ -193,9 +251,9 @@ export function Home() {
     }).catch(() => {});
   }, [user?._id]);
 
-  const clear = () => { setZone(""); setCuisine(""); setPage(1); };
+  const clear = () => { setZone(""); setDish(""); setCuisine(""); setPage(1); };
   if (desktop) {
-    return <HomeDesktop {...{ zoneId, zone, cuisine, sort, cuisines, list, favorites, filtered, clear, setPage }} pickCuisine={pick(setCuisine)} pickSort={pick(setSort)} />;
+    return <HomeDesktop {...{ zoneId, zone, dish, cuisine, sort, cuisines, list, favorites, filtered, clear, setPage }} pickFilter={pickFilter} pickSort={pick(setSort)} />;
   }
 
   return (
@@ -203,9 +261,8 @@ export function Home() {
       <TopBar title={<ZonePicker zones={allZones} zoneId={zoneId} onChange={pick(setZone)} />} end={<><LangToggle /><Avatar /></>} />
       <div className="flex flex-col py-space-xs">
         <div className="mb-space-md empty:mb-0"><Banners zoneId={zoneId} /></div>
-        <section className="mb-space-md flex gap-space-xs overflow-x-auto no-scrollbar px-gutter py-1 md:flex-wrap">
-          <Chip small on={!cuisine} onClick={() => pick(setCuisine)("")}>{t("الكل", "All")}</Chip>
-          {cuisines.list.map((c) => <Chip small key={c.value} on={cuisine === c.value} onClick={() => pick(setCuisine)(c.value)}>{c[lang]} <span aria-hidden className="text-xs">{CUISINE_EMOJI[c.value]}</span></Chip>)}
+        <section className="mb-space-md flex flex-col gap-space-xs">
+          <CuisineSelects groups={cuisines.groups} labels={cuisines.list} dish={dish} cuisine={cuisine} onPick={pickFilter} />
         </section>
         {user?.role === "customer" && <div className="mb-space-lg empty:mb-0"><OrderAgain /></div>}
         <section className="px-gutter mb-space-sm">
