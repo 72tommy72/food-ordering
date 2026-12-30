@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { CUISINES, CUISINE_ARABIC, Cuisine } from "../Restaurant/restaurant.types";
+import { CUISINES, CUISINE_ARABIC, CUISINE_GROUP, CUISINE_GROUPS, Cuisine } from "../Restaurant/restaurant.types";
 import { foldArabic, hasArabic } from "../../common/i18n/arabic";
 import { restaurantRepository } from "../Restaurant/restaurant.repository";
 import { placesOf, presentRestaurantCards } from "../Restaurant/restaurant.service";
@@ -144,18 +144,30 @@ export async function searchPage(query: SearchPageQuery): Promise<SearchPageResp
     }
 
     const wanted = query.cuisines?.length ? new Set(query.cuisines) : null;
+    // A food type and a kitchen narrow together (italian AND pizza), which is how
+    // the catalogue's two dropdowns combine; picking only one dimension still
+    // matches every restaurant that carries it.
     const keep = (restaurantId: string, cuisines: string[]): boolean => {
         const f = facts.get(restaurantId);
-        if (wanted && !cuisines.some((c) => wanted.has(c))) return false;
+        if (wanted && ![...wanted].every((c) => cuisines.includes(c))) return false;
         if (query.budget && f?.priceLevel !== query.budget) return false;
         if (query.maxMinutes && (f?.typical ?? Infinity) > query.maxMinutes) return false;
         return true;
     };
     const minutesOf = (id: string) => facts.get(id)?.typical ?? Infinity;
 
-    // The cuisine checklist counts every matching restaurant, before any refinement.
+    // The cuisine facets count every matching restaurant, before any refinement, so the
+    // lists do not shrink as the customer narrows down.
     const tally = new Map<string, number>();
     for (const r of restaurantPage.items) for (const c of r.cuisines ?? []) tally.set(c, (tally.get(c) ?? 0) + 1);
+    const facetValues = [...tally.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([cuisine, count]) => ({
+            cuisine,
+            nameAr: CUISINE_ARABIC[cuisine as Cuisine]?.label ?? cuisine,
+            count,
+            group: CUISINE_GROUP[cuisine as Cuisine] ?? "dish",
+        }));
 
     let restaurants = restaurantPage.items.filter((r) => keep(String(r._id), r.cuisines ?? []));
     if (sort === "fastest") restaurants = [...restaurants].sort((a, b) => minutesOf(String(a._id)) - minutesOf(String(b._id)));
@@ -183,9 +195,8 @@ export async function searchPage(query: SearchPageQuery): Promise<SearchPageResp
         products: dishes.slice(0, PAGE_LIMITS.products),
         counts: { restaurants: restaurantPage.meta.total, products: productPage.meta.total },
         facets: {
-            cuisines: [...tally.entries()]
-                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-                .map(([cuisine, count]) => ({ cuisine, nameAr: CUISINE_ARABIC[cuisine as Cuisine]?.label ?? cuisine, count })),
+            cuisines: facetValues,
+            groups: CUISINE_GROUPS.map((group) => ({ ...group, values: facetValues.filter((f) => f.group === group.key) })),
         },
     };
 }

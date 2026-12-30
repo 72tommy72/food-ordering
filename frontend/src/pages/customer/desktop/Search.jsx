@@ -5,9 +5,9 @@ import { useApp } from "../../../state/app.jsx";
 import { useLoad } from "../../../state/useLoad.js";
 import { useZone } from "../../../state/useZone.js";
 import { navigate, useLocation } from "../../../router.js";
-import { Button, Empty, Icon, Img, Link, Spinner, State, Thumb, cx, cityLabel } from "../../../components/ui.jsx";
-import { useCuisines } from "../Browse.jsx";
-import { StarIcon } from "../../../components/icons.jsx";
+import { Button, Empty, Heart, Icon, Img, Link, Spinner, State, Thumb, cx, cityLabel } from "../../../components/ui.jsx";
+import { CuisineSelects, useCuisines } from "../Browse.jsx";
+import { useFavorites } from "../../../state/useFavorites.js";
 
 const readRecent = () => { try { return JSON.parse(localStorage.getItem("food.recent")) ?? []; } catch { return []; } };
 const saveRecent = (list) => { try { localStorage.setItem("food.recent", JSON.stringify(list)); } catch { /* storage blocked */ } };
@@ -49,16 +49,16 @@ function DishCard({ p, q }) {
   );
 }
 
-function PlaceCard({ r, cuisineName }) {
+function PlaceCard({ r, cuisineName, favorites }) {
   const { t, L, money } = useApp();
   return (
     <article className="relative card overflow-hidden flex flex-col transition-shadow hover:shadow-md">
       <Link to={`/restaurants/${r._id}`} className="absolute inset-0 z-[1]" aria-label={L(r)} />
       <div className="relative aspect-video bg-surface-container">
         <Img src={r.cover?.url} icon="restaurant" className="size-full object-cover" />
-        {r.rating?.count > 0 && <span className="absolute top-space-xs start-space-xs flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/95 font-label-md"><StarIcon state={"full"} className="text-[14px] text-secondary" />{r.rating.average.toFixed(1)}<span className="text-on-surface-variant font-body-sm">({r.rating.count})</span></span>}
+        {favorites && <Heart favorites={favorites} kind="restaurant" id={r._id} over="image" className="absolute top-space-xs end-space-xs z-[2]" />}
         {r.delivery && <span className="absolute bottom-space-xs end-space-xs px-2 py-0.5 rounded-full bg-inverse-surface/85 text-inverse-on-surface font-label-sm">{r.delivery.minMinutes}-{r.delivery.maxMinutes} {t("دقيقة", "min")}</span>}
-        {r.isOpenNow === false && <span className="absolute top-space-xs end-space-xs px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm">{t("مقفول", "Closed")}</span>}
+        {r.isOpenNow === false && <span className="absolute top-space-xs start-space-xs px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm">{t("مقفول", "Closed")}</span>}
       </div>
       <div className="p-space-md flex flex-col gap-space-xs">
         <div><h4 className="font-headline-md text-headline-md">{L(r)}</h4><p className="font-body-sm text-on-surface-variant">{r.cuisines.map(cuisineName).join(" · ")}</p></div>
@@ -81,10 +81,14 @@ export default function SearchDesktop() {
   const [text, setText] = useState(q);
   const [tab, setTab] = useState("all");
   const [sort, setSort] = useState("relevance");
-  const [picked, setPicked] = useState([]);
+  // One pick per dimension, exactly like the catalogue's two dropdowns: a food
+  // type and a kitchen narrow together instead of sharing one mixed list.
+  const [dish, setDish] = useState("");
+  const [cuisine, setCuisine] = useState("");
   const [budget, setBudget] = useState(0);
   const [minutes, setMinutes] = useState(0);
   const [recent, setRecent] = useState(readRecent);
+  const favorites = useFavorites();
 
   const go = (value) => navigate(value ? `/search?q=${encodeURIComponent(value)}` : "/search", { replace: true });
   useEffect(() => { if (text.trim() !== q) setText(q); }, [q]);
@@ -95,6 +99,7 @@ export default function SearchDesktop() {
     return () => clearTimeout(timer);
   }, [text]);
 
+  const picked = [dish, cuisine].filter(Boolean);
   const filters = { cuisines: picked.join(","), budget: budget || undefined, maxMinutes: minutes || undefined, zoneId: zone || undefined, sort };
   const key = JSON.stringify(filters);
   const results = useLoad(() => (q.length >= 2 ? api.catalog.search(q, filters) : Promise.resolve(null)), [q, key]);
@@ -106,7 +111,14 @@ export default function SearchDesktop() {
   }, [d]);
 
   const zoneName = zones.data?.zones?.find((z) => z._id === zone);
-  const toggle = (c) => setPicked((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
+  /** One handler for both lists: a pick replaces its own dimension, "All" clears it. */
+  const pick = (kind, value) => { if (kind === "cuisine") setCuisine(value); else setDish(value); };
+  const clearFilters = () => { setDish(""); setCuisine(""); setBudget(0); setMinutes(0); };
+  // How many results carry each cuisine, from the facets: a number beside a pick,
+  // nothing beside one the current results do not have.
+  const counts = Object.fromEntries(
+    (d?.facets?.groups?.flatMap((g) => g.values) ?? d?.facets?.cuisines ?? []).map((f) => [f.cuisine, f.count]),
+  );
   const filtered = picked.length > 0 || budget > 0 || minutes > 0;
   const total = d ? d.restaurants.length + d.products.length : 0;
   const tabBtn = (id, label, count) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("relative h-12 px-space-md flex items-center gap-space-xs font-label-lg", tab === id ? "text-primary" : "text-on-surface-variant hover:text-on-surface")}>{label}<span className={cx("px-1.5 rounded-full font-label-sm", tab === id ? "bg-primary text-on-primary" : "bg-surface-container")}>{count}</span>{tab === id && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />}</button>;
@@ -135,16 +147,8 @@ export default function SearchDesktop() {
             </section>
           )}
           <section className="card p-space-md flex flex-col gap-space-md">
-            <div className="flex items-center justify-between"><h2 className="font-headline-md text-headline-md">{t("المطابخ", "Cuisines")}</h2>{filtered ? <button type="button" className="font-label-sm text-primary" onClick={() => { setPicked([]); setBudget(0); setMinutes(0); }}>{t("إلغاء الفلاتر", "Reset")}</button> : <span className="font-label-sm text-on-surface-variant uppercase">{t("فلتر", "Filter")}</span>}</div>
-            <div className="flex flex-col gap-1">
-              {(d?.facets?.cuisines ?? []).map((f) => (
-                <label key={f.cuisine} className="flex items-center justify-between gap-space-xs min-h-10 px-space-xs rounded-lg cursor-pointer hover:bg-surface-container-low">
-                  <span className="flex items-center gap-space-xs"><input type="checkbox" className="size-5 accent-[var(--color-primary)]" checked={picked.includes(f.cuisine)} onChange={() => toggle(f.cuisine)} /><span>{cuisineNames.name(f.cuisine)}</span></span>
-                  <span className="font-label-sm text-on-surface-variant">{f.count}</span>
-                </label>
-              ))}
-              {d && !(d.facets?.cuisines?.length) && <p className="text-on-surface-variant font-body-sm">{t("مفيش مطابخ للنتايج دي", "No cuisines for these results")}</p>}
-            </div>
+            <div className="flex items-center justify-between"><h2 className="font-headline-md text-headline-md">{t("الفلاتر", "Filters")}</h2>{filtered ? <button type="button" className="font-label-sm text-primary" onClick={clearFilters}>{t("إلغاء الفلاتر", "Reset")}</button> : <span className="font-label-sm text-on-surface-variant uppercase">{t("فلتر", "Filter")}</span>}</div>
+            <CuisineSelects variant="stack" groups={cuisineNames.groups} labels={cuisineNames.list} dish={dish} cuisine={cuisine} onPick={pick} counts={counts} />
             <div className="flex flex-col gap-space-xs"><span className="font-label-sm uppercase text-on-surface-variant tracking-wider">{t("مستوى الميزانية", "Budget Level")}</span>
               <div className="grid grid-cols-3 gap-space-xs" role="group">{[1, 2, 3].map((n) => <button key={n} type="button" aria-pressed={budget === n} onClick={() => setBudget(budget === n ? 0 : n)} className={cx("h-10 rounded-lg font-label-lg border", budget === n ? "bg-primary text-on-primary border-primary" : "bg-surface-container border-transparent hover:bg-surface-container-high")}>{"$".repeat(n)}</button>)}</div></div>
             <div className="flex flex-col gap-space-xs"><span className="font-label-sm uppercase text-on-surface-variant tracking-wider flex items-center gap-1"><Icon name="two_wheeler" className="text-[16px]" />{t("وقت التوصيل", "Delivery Time")}</span>
@@ -166,7 +170,7 @@ export default function SearchDesktop() {
                   {tab !== "dishes" && r.restaurants.length > 0 && (
                     <section className="flex flex-col gap-space-sm">
                       <div className="flex items-baseline justify-between"><h3 className="font-headline-lg text-headline-lg">{t("المطاعم", "Featured Restaurants")} <span className="font-body-md text-on-surface-variant">{t(`لـ "${q}"`, `for "${q}"`)}</span></h3>{tab === "all" && <Link to="/" className="flex items-center gap-1 text-primary font-label-lg">{t("كل المطاعم", "View all restaurants")}<Icon name="chevron_right" className="text-[18px] rtl:-scale-x-100" /></Link>}</div>
-                      <div className="grid gap-space-md md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{r.restaurants.map((x) => <PlaceCard key={x._id} r={x} cuisineName={cuisineNames.name} />)}</div>
+                      <div className="grid gap-space-md md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{r.restaurants.map((x) => <PlaceCard key={x._id} r={x} cuisineName={cuisineNames.name} favorites={favorites} />)}</div>
                     </section>
                   )}
                   {tab !== "restaurants" && r.products.length > 0 && (

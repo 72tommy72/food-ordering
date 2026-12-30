@@ -33,18 +33,29 @@ export function useCuisines() {
  * of scanning a row: "Food type" holds what the dish is, "Cuisine" holds where
  * the kitchen is from. Both keep an "All" option, and a food type and a kitchen
  * can be picked together (Italian + Pizza).
+ *
+ * `counts` (value -> how many results carry it) is optional: the search page
+ * passes it, so each list shows how much is behind a pick. `variant="stack"`
+ * puts the two lists one under the other in a narrow column, like a sidebar.
  */
-export function CuisineSelects({ groups, labels, dish, cuisine, onPick, variant = "mobile" }) {
+export function CuisineSelects({ groups, labels, dish, cuisine, onPick, variant = "mobile", counts }) {
   const { t, lang } = useApp();
   const label = (value) => labels.find((c) => c.value === value)?.[lang] ?? value;
   const desktop = variant === "desktop";
+  const layout = desktop
+    ? "flex flex-wrap items-end gap-space-md"
+    : variant === "stack"
+      ? "flex flex-col gap-space-xs"
+      : "grid grid-cols-1 gap-space-xs px-gutter sm:grid-cols-2 sm:gap-space-sm";
   return (
-    <div className={desktop ? "flex flex-wrap items-end gap-space-md" : "grid grid-cols-1 gap-space-xs px-gutter sm:grid-cols-2 sm:gap-space-sm"}>
+    <div className={layout}>
       {groups.map((g) => {
         const kind = g.key === "cuisine" ? "cuisine" : "dish";
         const value = kind === "cuisine" ? cuisine : dish;
         const heading = t(g.ar, g.en);
-        const options = [{ value: "", label: t("الكل", "All") }, ...g.values.map((v) => ({ value: v, label: label(v) }))];
+        // A pick always shows, even when the current results do not carry it.
+        const values = value && !g.values.includes(value) ? [value, ...g.values] : g.values;
+        const options = [{ value: "", label: t("الكل", "All") }, ...values.map((v) => ({ value: v, label: label(v), count: counts?.[v] }))];
         return (
           <div key={g.key} className={desktop ? "w-60 shrink-0" : "w-full"}>
             <Dropdown value={value} options={options} onChange={(next) => onPick(kind, next)} label={heading}

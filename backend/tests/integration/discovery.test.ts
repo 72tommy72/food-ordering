@@ -86,6 +86,48 @@ describe("GET /search", () => {
     });
 });
 
+describe("GET /search facets and refinements", () => {
+    /** Two restaurants that both match "kitchen", carrying a food type and a kitchen each. */
+    async function seedTwoKitchens() {
+        const pasta = await makeRestaurant({ name: "O's Pasta", cuisines: ["italian", "pizza"] });
+        const burger = await makeRestaurant({ name: "Nile Burger House", cuisines: ["burgers", "sandwiches"] });
+        await Restaurant.updateMany({ _id: { $in: [pasta._id, burger._id] } }, { $set: { description: "a proper kitchen" } });
+        await makeBranch({ restaurantId: oid(pasta._id) });
+        await makeBranch({ restaurantId: oid(burger._id) });
+        return { pasta, burger };
+    }
+
+    it("splits the facets of the matches into food type and cuisine", async () => {
+        await seedTwoKitchens();
+        const res = await request(app).get("/search?q=kitchen");
+
+        expect(res.status).toBe(200);
+        const [dish, kitchen] = res.body.facets.groups;
+        expect(dish.key).toBe("dish");
+        expect(dish.values.map((v: { cuisine: string }) => v.cuisine).sort()).toEqual(["burgers", "pizza", "sandwiches"]);
+        expect(kitchen.key).toBe("cuisine");
+        expect(kitchen.values.map((v: { cuisine: string }) => v.cuisine)).toEqual(["italian"]);
+        // Counted per restaurant, and the flat list carries the same values with their dimension.
+        expect(dish.values.find((v: { cuisine: string }) => v.cuisine === "burgers").count).toBe(1);
+        expect(res.body.facets.cuisines).toHaveLength(4);
+        expect(res.body.facets.cuisines.find((v: { cuisine: string }) => v.cuisine === "italian").group).toBe("cuisine");
+    });
+
+    it("narrows on a food type and a kitchen together, and on either one alone", async () => {
+        await seedTwoKitchens();
+
+        const both = await request(app).get("/search?q=kitchen&cuisines=italian,pizza");
+        expect(names(both.body.restaurants)).toEqual(["O's Pasta"]);
+
+        // One from each dimension that no single restaurant carries: nothing matches.
+        const crossed = await request(app).get("/search?q=kitchen&cuisines=italian,burgers");
+        expect(crossed.body.restaurants).toEqual([]);
+
+        const one = await request(app).get("/search?q=kitchen&cuisines=pizza");
+        expect(names(one.body.restaurants)).toEqual(["O's Pasta"]);
+    });
+});
+
 describe("GET /search/suggest", () => {
     it("suggests names that start with the query: restaurants, distinct dishes, cuisines", async () => {
         await seedCatalogue();

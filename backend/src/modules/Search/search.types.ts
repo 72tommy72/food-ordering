@@ -1,5 +1,5 @@
 import type { PaginationMeta, PaginationParams } from "../../common/http/pagination";
-import type { RestaurantResponse } from "../Restaurant/restaurant.types";
+import type { CuisineGroupKey, RestaurantResponse } from "../Restaurant/restaurant.types";
 import type { ProductResponse } from "../Product/product.types";
 
 export interface SearchQuery {
@@ -11,7 +11,11 @@ export type SearchSort = (typeof SEARCH_SORTS)[number];
 
 /** The combined search page's refinements; every one is optional. */
 export interface SearchFilters {
-    /** Keep restaurants (and their dishes) of any of these cuisines. */
+    /**
+     * Keep restaurants (and their dishes) that carry ALL of these cuisines, so a
+     * food type and a kitchen narrow together (italian + pizza -> Italian pizza)
+     * exactly as the catalogue's two dropdowns do.
+     */
     cuisines?: string[];
     /** 1 = budget, 2 = mid-range, 3 = premium (see BUDGET_LEVELS in search.service). */
     budget?: 1 | 2 | 3;
@@ -33,6 +37,23 @@ export type SearchRestaurantCard = RestaurantResponse & {
     priceLevel: 1 | 2 | 3 | null;
 };
 
+/** One cuisine of the matching restaurants, and how many carry it. */
+export interface SearchFacetValue {
+    cuisine: string;
+    nameAr: string;
+    count: number;
+    /** Which of the two dimensions it belongs to - what the food is, or the kitchen it comes from. */
+    group: CuisineGroupKey;
+}
+
+/** One sidebar dropdown: a dimension, and the values of it the results offer. */
+export interface SearchFacetGroup {
+    key: CuisineGroupKey;
+    en: string;
+    ar: string;
+    values: SearchFacetValue[];
+}
+
 export interface SearchPageResponse {
     query: string;
     cuisines: string[];
@@ -40,8 +61,12 @@ export interface SearchPageResponse {
     products: ProductResponse[];
     /** How many matched in total (before the cuisine / budget / time refinements). */
     counts: { restaurants: number; products: number };
-    /** The cuisines of the matching restaurants and how many each has - the sidebar's checklist. */
-    facets: { cuisines: Array<{ cuisine: string; nameAr: string; count: number }> };
+    /**
+     * The cuisines of the matching restaurants and how many each has - the sidebar's
+     * filters. `groups` is the same values split into the two dimensions the catalogue
+     * browses by (food type, cuisine); `cuisines` stays flat, newest-last compatibility.
+     */
+    facets: { cuisines: SearchFacetValue[]; groups: SearchFacetGroup[] };
 }
 
 export interface SearchRestaurantsQuery extends PaginationParams {

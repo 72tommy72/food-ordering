@@ -61,9 +61,51 @@ export const searchDocs = {
         get: op({
             tag: "Search",
             summary: "Search everything",
-            description: `Up to 5 restaurants and 10 products, and the cuisines the query names. ${matching}`,
-            query: [qParam],
-            ok: { description: "Results", example: { query: "burger", cuisines: ["burgers"], restaurants: [restaurant], products: [placedProduct] } },
+            description:
+                `The search page: matching restaurants (up to 30) and dishes (up to 60), the counts before refinements, and ` +
+                `the facets its two filter lists are built from. ${matching} ` +
+                "Refinements: `cuisines` keeps restaurants that carry ALL of the named cuisines, so a food type and a " +
+                "kitchen narrow together (italian + pizza -> Italian pizza, the same as the catalogue's two dropdowns); " +
+                "`budget` and `maxMinutes` narrow by price level and delivery time. Facets are counted over every match " +
+                "before any refinement, so the lists do not shrink as the customer narrows down; `facets.groups` splits " +
+                "them into the two dimensions (`dish` - what the food is, `cuisine` - the kitchen it comes from) and " +
+                "`facets.cuisines` is the same values flat.",
+            query: [
+                qParam,
+                {
+                    name: "cuisines",
+                    schema: { type: "string" },
+                    description: "Comma-separated cuisines the restaurant must ALL carry (italian,pizza). Up to 8.",
+                },
+                { name: "budget", schema: { type: "integer", enum: [1, 2, 3] }, description: "1 budget, 2 mid-range, 3 premium (from the average dish price)." },
+                { name: "maxMinutes", schema: { type: "integer", minimum: 10, maximum: 180 }, description: "Only places that deliver within this many minutes." },
+                { name: "zoneId", schema: { type: "string" }, description: "The customer's delivery zone: gives each card its fee, delivery time and price level." },
+                {
+                    name: "sort",
+                    schema: { type: "string", enum: ["relevance", "rating", "fastest", "cheapest"] },
+                    description: "Default relevance (best rated first).",
+                },
+            ],
+            ok: {
+                description: "The search page",
+                example: {
+                    query: "pizza",
+                    cuisines: ["pizza"],
+                    restaurants: [{ ...restaurant, cuisines: ["italian", "pizza"], delivery: { fee: 15, minMinutes: 40, maxMinutes: 50 }, zoneName: "Zamalek", priceLevel: 2 }],
+                    products: [placedProduct],
+                    counts: { restaurants: 1, products: 4 },
+                    facets: {
+                        cuisines: [
+                            { cuisine: "italian", nameAr: "إيطالي", count: 1, group: "cuisine" },
+                            { cuisine: "pizza", nameAr: "بيتزا", count: 1, group: "dish" },
+                        ],
+                        groups: [
+                            { key: "dish", en: "Food type", ar: "نوع الأكل", values: [{ cuisine: "pizza", nameAr: "بيتزا", count: 1, group: "dish" }] },
+                            { key: "cuisine", en: "Cuisine", ar: "المطبخ", values: [{ cuisine: "italian", nameAr: "إيطالي", count: 1, group: "cuisine" }] },
+                        ],
+                    },
+                },
+            },
         }),
     },
     "/search/restaurants": {

@@ -375,6 +375,7 @@ export function Dropdown({ value, options, onChange, label, trigger, className, 
                 className={cx("w-full min-h-11 px-space-sm rounded-lg flex items-center gap-space-xs text-start font-label-md text-label-md transition-colors", on ? "bg-primary-fixed text-on-primary-fixed" : index === active ? "bg-surface-container" : "hover:bg-surface-container-low")}>
                 <Icon name={on ? "check" : "location_on"} className={cx("text-[18px]", on ? "text-primary" : "text-on-surface-variant")} />
                 <span className="flex-1 truncate">{option.label}</span>
+                {typeof option.count === "number" && <span className="shrink-0 font-label-sm text-label-sm text-on-surface-variant">{option.count}</span>}
               </button>
             );
           })}
