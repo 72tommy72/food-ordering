@@ -1,3 +1,5 @@
+> **Started July 2025 as an API-only project** ([FoodOrderingApp](https://github.com/72tommy72/FoodOrderingApp)), rebuilt as a full stack app in December 2026: the same API carried forward, with the React client and the rest of the product built around it.
+
 # Food ordering platform
 
 Express + MongoDB API, React + Vite web app. Local development is three commands:
